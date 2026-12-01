@@ -1,0 +1,42 @@
+# ---- Secrets (passwords, keys) ----
+.env
+.env.*
+!.env.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# ---- Virtual environments ----
+venv/
+.venv/
+env/
+
+# ---- Uploaded songs / covers (local storage when Supabase is off) ----
+media/
+
+# ---- Database files and backups (contain users and data) ----
+*.db
+*.sqlite
+*.sqlite3
+*.dump
+*.backup
+*.sql
+!schema.sql
+
+# ---- Logs ----
+*.log
+
+# ---- Editors / OS ----
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db
+desktop.ini
