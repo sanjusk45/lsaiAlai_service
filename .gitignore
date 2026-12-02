@@ -2,3 +2,7 @@
 venv/
 __pycache__/
 *.pyc
+
+# Database backup (users, password hashes) and local uploads
+soundwave.sql
+media/

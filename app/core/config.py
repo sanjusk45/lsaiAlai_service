@@ -46,6 +46,22 @@ class Settings(BaseSettings):
     HEADER_PEEK_ENABLED: bool = True
     HEADER_PEEK_INTERVAL_MINUTES: float = 10
 
+    # In-app update for the Android APK (served at /api/app/version).
+    # Raise APP_BUILD_NUMBER to the new "+N" from pubspec.yaml after uploading
+    # the new APK to GitHub Releases; phones with a lower build get the popup.
+    APP_LATEST_VERSION: str = "1.0.1"
+    APP_BUILD_NUMBER: int = 2
+    # True = users must update (popup has no "Later"). Builds below
+    # APP_MIN_BUILD_NUMBER are also forced to update.
+    APP_FORCE_UPDATE: bool = False
+    APP_MIN_BUILD_NUMBER: int = 1
+    # Download link for each APK type; "{abi}" becomes universal / arm64 /
+    # armv7 / x86_64 (upload all four to every GitHub release with these
+    # names). "latest/download" always points at the newest release, so this
+    # link does not change between versions.
+    APP_APK_URL_TEMPLATE: str = "https://github.com/sanjusk45/IsaiAlai_flutter/releases/latest/download/IsaiAlai-{abi}.apk"
+    APP_RELEASE_NOTES: str = "புதிய தமிழ் பாடல்கள் மற்றும் 8D ஆடியோ மேம்பாடுகள்!"
+
     @property
     def supabase_enabled(self) -> bool:
         return bool(self.SUPABASE_URL and self.SUPABASE_SERVICE_KEY)
