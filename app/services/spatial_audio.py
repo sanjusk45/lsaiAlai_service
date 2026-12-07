@@ -1,11 +1,14 @@
 """8D spatial audio: re-streams a song through FFmpeg so the sound slowly
 orbits around the listener (left -> right -> left) with a little room depth.
+On heavy beats the bass punches through both ears at once.
 
 Nothing is stored: FFmpeg reads the source, applies the filters and the
 MP3 it writes is sent to the player as it is produced.
 
-    apulsator=mode=sine:hz=<speed>:amount=0.85   stereo orbit
-    aecho=0.8:0.88:60:0.25                        spatial depth
+    song -+- apulsator (orbit) + aecho (depth) -------------+- mix - limiter
+          +- bass only, gated to heavy beats, both ears ----+
+
+See ``build_filter``.
 """
 
 from __future__ import annotations
@@ -93,14 +96,40 @@ def parse_speed(speed: str | float | None) -> float:
     return hz
 
 
+# Bass level (dB) at which a beat counts as "heavy" and is heard in both ears.
+# Lower (-18) = more beats punch through; higher (-10) = only the biggest drops.
+BEAT_THRESHOLD_DB = -14
+# Loudness of the two-ear punch (0 = off).
+BEAT_LEVEL = 0.85
+
+
+def build_filter(hz: float) -> str:
+    """FFmpeg ``-filter_complex`` graph; its output is labelled ``[out]``."""
+    gate = BEAT_THRESHOLD_DB
+    return (
+        # Mono songs become stereo first, or there would be no left/right.
+        "[0:a:0]aformat=channel_layouts=stereo,asplit=2[song][bass];"
+        # Orbit: amount=1 cuts the far ear completely at each end.
+        f"[song]apulsator=mode=sine:hz={hz:.5f}:amount=1:offset_l=0:offset_r=0.5,"
+        "aecho=0.8:0.88:60:0.25[orbit];"
+        # Beats: kick/bass only, the same signal in both ears. The gate is
+        # silent below the threshold and opens within 5 ms on a heavy beat.
+        f"[bass]pan=stereo|c0=0.5*c0+0.5*c1|c1=0.5*c0+0.5*c1,lowpass=f=220,"
+        f"compand=attacks=0.005:decays=0.12:points=-80/-90|{gate - 8}/-90|{gate}/{gate}|0/0,"
+        f"volume={BEAT_LEVEL}[punch];"
+        # The limiter stops orbit + punch from distorting.
+        "[orbit][punch]amix=inputs=2:duration=first:normalize=0,"
+        "alimiter=limit=0.95:attack=2:release=60:level=0[out]"
+    )
+
+
 def build_command(source: str, hz: float, start: float = 0.0, bitrate: str = "192k") -> list[str]:
-    afilter = f"apulsator=mode=sine:hz={hz:.5f}:amount=0.85,aecho=0.8:0.88:60:0.25"
     cmd = [ffmpeg_path(), "-nostdin", "-hide_banner", "-loglevel", "error"]
     if start > 0:
         cmd += ["-ss", f"{start:.2f}"]  # fast seek before opening the input
     if source.startswith("http"):
         cmd += ["-reconnect", "1", "-reconnect_streamed", "1", "-reconnect_delay_max", "4"]
-    cmd += ["-i", source, "-vn", "-af", afilter, "-ac", "2", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", bitrate, "-f", "mp3", "pipe:1"]
+    cmd += ["-i", source, "-filter_complex", build_filter(hz), "-map", "[out]", "-ac", "2", "-ar", "44100", "-c:a", "libmp3lame", "-b:a", bitrate, "-f", "mp3", "pipe:1"]
     return cmd
 
 

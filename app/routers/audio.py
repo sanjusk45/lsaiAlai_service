@@ -15,8 +15,8 @@ async def stream_8d(
     speed: str = Query("normal", description="slow (12 s orbit), normal (8 s), fast (4 s), or a rate in Hz"),
     start: float = Query(0, ge=0, le=6 * 3600, description="Start from this second (resume where the player was)"),
 ):
-    """Streams the song as MP3 with an 8D orbit (FFmpeg ``apulsator`` +
-    ``aecho``), processed live; no copy is stored."""
+    """Streams the song as MP3 with an 8D orbit, plus a two-ear punch on heavy
+    beats (FFmpeg), processed live; no copy is stored."""
     try:
         source = spatial_audio.resolve_source(url)
         hz = spatial_audio.parse_speed(speed)
