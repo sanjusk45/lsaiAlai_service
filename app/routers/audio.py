@@ -12,7 +12,7 @@ router = APIRouter(prefix="/api/audio", tags=["Audio"])
 @router.get("/stream-8d", response_class=StreamingResponse)
 async def stream_8d(
     url: str = Query(..., min_length=8, description="Song audio URL (JioSaavn CDN, Supabase bucket or /media upload)"),
-    speed: str = Query("normal", description="slow (12 s orbit), normal (8 s), fast (4 s), or a rate in Hz"),
+    speed: str = Query("normal", description="slow (12 s per side), normal (8 s), fast (4 s), or a rate in Hz"),
     start: float = Query(0, ge=0, le=6 * 3600, description="Start from this second (resume where the player was)"),
 ):
     """Streams the song as MP3 with an 8D orbit, plus a two-ear punch on heavy

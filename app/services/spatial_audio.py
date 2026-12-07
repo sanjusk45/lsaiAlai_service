@@ -26,8 +26,10 @@ from ..core.config import get_settings
 
 log = logging.getLogger("soundwave.8d")
 
-# Orbit presets used by the app (one full circle every N seconds).
-SPEEDS_HZ = {"slow": 1 / 12, "normal": 1 / 8, "fast": 1 / 4}
+# Orbit presets used by the app: seconds on each side (4 = 4 s left + 4 s right).
+SIDE_SECONDS = {"slow": 12, "normal": 8, "fast": 4}
+# A full left + right cycle takes twice that.
+SPEEDS_HZ = {name: 1 / (2 * seconds) for name, seconds in SIDE_SECONDS.items()}
 MIN_HZ, MAX_HZ = 0.02, 2.0
 
 # Only these sources can be streamed (stops the endpoint being used to fetch
